@@ -1,3 +1,4 @@
+import os
 import joblib
 from sklearn.pipeline import Pipeline
 from sklearn.linear_model import Ridge
@@ -21,7 +22,9 @@ def train():
 
     model.fit(X, y)
 
-    joblib.dump(model, config["model"]["output_path"])
+    output_path = config["model"]["output_path"]
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    joblib.dump(model, output_path)
     print(" Model trained and saved")
 
 if __name__ == "__main__":

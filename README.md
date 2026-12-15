@@ -1,140 +1,72 @@
-# NYC Taxi Trip Duration – MLOps Project
+# NYC Taxi Trip Duration – from notebook to ML pipeline
 
-##  Project Overview
+Course project (MLOps): an experimental notebook is turned into a modular,
+configuration-driven pipeline that trains a **Ridge regression** model to predict
+the duration of a New York taxi trip, saves it to disk and reloads it for inference.
 
-This project focuses on the **productionalization of a machine learning model**
-for predicting **NYC taxi trip duration**.  
-It is part of a **MLOps hands-on project**, where an experimental notebook is
-converted into a **modular, reproducible, and production-ready ML pipeline**.
+> Scope: this repository covers the *productionalisation* of one model
+> (structure, configuration, feature engineering, serialisation, inference check).
+> No evaluation metrics are reported here, and there is no deployment or monitoring.
 
-The model is based on **Ridge Regression** and follows best practices in:
-- environment management
-- configuration handling
-- feature engineering
-- model serialization
-- inference validation
+## Pipeline
 
----
+| Step | File | What it does |
+|------|------|--------------|
+| Configuration | `config/config.yaml` | Data path, target, categorical / numerical features, Ridge `alpha`, model output path |
+| Preprocessing | `src/data_preprocessing.py` | Parses pickup datetime, builds `weekday`, `month`, `hour` and `log_distance_haversine`; builds a `ColumnTransformer` (one-hot encoding + standard scaling) |
+| Training | `src/train.py` | Fits a scikit-learn `Pipeline` (preprocessing + Ridge) and saves it with `joblib` |
+| Inference | `src/predict.py` | Loads the saved model and predicts the duration of one example trip |
+| Reference | `nyc_taxi_step_5_6.ipynb` | Original exploratory notebook |
 
-## 🧱 Project Structure
+## Repository structure
 
+```
 nyc-taxi-mlops/
-│
-├── config/
-│ └── config.yaml # Configuration file (paths, features, model params)
-│
-├── data/
-│ └── train.csv # Training dataset
-│
-├── models/
-│ └── ridge_model.pkl # Serialized trained model
-│
+├── config/config.yaml
 ├── src/
-│ ├── data_preprocessing.py # Feature engineering & preprocessing
-│ ├── train.py # Training pipeline
-│ └── predict.py # Inference script
-│
-├── nyc_taxi_step_5_6.ipynb # Original notebook (reference)
+│   ├── data_preprocessing.py
+│   ├── train.py
+│   └── predict.py
+├── nyc_taxi_step_5_6.ipynb
 ├── requirements.txt
 └── README.md
+```
 
+`data/` and `models/` are created locally and are not versioned (see `.gitignore`).
 
-
----
-
-## ⚙️ Environment Setup
-
-This project uses **Anaconda** for environment management.
+## Getting started
 
 ```bash
 conda create -n nyc-mlops python=3.11 -y
 conda activate nyc-mlops
 pip install -r requirements.txt
+```
 
+1. Put the training file at `data/train.csv` (path set in `config/config.yaml`).
+   It must contain the columns listed in the config, plus `pickup_datetime` and the
+   target `trip_duration`. The dataset is not included in this repository.
+2. Train and save the model (run from the project root):
+   ```bash
+   python src/train.py     # writes models/ridge_model.pkl
+   ```
+3. Check inference on an example trip:
+   ```bash
+   python src/predict.py
+   ```
 
-📊 Data
+## What this project demonstrates
 
-The dataset is exported from the original notebook (step 5.6)
+- Moving from notebook code to importable, reusable modules
+- Configuration-driven pipelines (no hard-coded paths or parameters)
+- Feature engineering that is identical at training and inference time
+- Model persistence and reload with `joblib`
 
-Stored locally as a CSV file
+## Possible next steps
 
-Loaded using a configurable path from config.yaml
+- Hold-out evaluation (MAE / RMSE) logged at training time
+- Unit tests for the preprocessing functions
+- Experiment tracking (e.g. MLflow) and a prediction API
 
-Target variable:
+## Author
 
-trip_duration
-
-🧠 Feature Engineering
-
-Feature engineering is implemented in data_preprocessing.py, including:
-
-Datetime parsing
-
-Extraction of:
-
-weekday
-
-month
-
-hour
-
-Computation of:
-
-log_distance_haversine
-
-This ensures full reproducibility outside the notebook environment.
-
-🚀 Model Training
-
-To train and serialize the model:
-
-python src/train.py
-
-
-Output:
-
-A trained Ridge Regression model saved as:
-
-models/ridge_model.pkl
-
-🔮 Inference
-
-To validate inference using the serialized model:
-
-python src/predict.py
-
-
-Example output:
-
-⏱️ Predicted trip duration: [1012.25]
-
-
-This confirms that:
-
-the model is correctly loaded from disk
-
-preprocessing and inference work end-to-end
-
-🎯 MLOps Concepts Covered
-
-From notebook to modular ML code
-
-Configuration-driven pipelines
-
-Feature engineering in production
-
-Model persistence
-
-Reproducible training & inference
-
-👤 Author
-
-Project developed as part of an MLOps course
-by Djamila TOURE
-
-✅ Status
-
-✔️ Training pipeline implemented
-✔️ Model serialized
-✔️ Inference validated
-✔️ Step #1 completed
+Djamila Touré – project developed as part of an MLOps course.
